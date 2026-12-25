@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Splash</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}a{color:inherit}a:hover{color:inherit}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.07)}}
+@keyframes drivein{from{transform:translateX(-330px)}}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes drop{from{opacity:0;transform:translateY(-70px)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes hop{0%,55%,100%{transform:none}25%{transform:translateY(-16px) rotate(-4deg)}40%{transform:translateY(0) scaleY(.94)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+@keyframes pan{to{transform:translateX(-390px)}}
+@keyframes dash{to{stroke-dashoffset:-44}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}}
+@keyframes knob{from{transform:rotate(var(--rot))}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes sun{from{transform:translateY(90px)}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+@keyframes scan{0%,100%{transform:translateY(0)}50%{transform:translateY(84px)}}
+@keyframes flame{50%{transform:scaleY(1.18) scaleX(.92)}}
+@keyframes fall{from{transform:translateY(-420px) rotate(-200deg);opacity:0}}
+@keyframes sway{50%{transform:rotate(9deg)}}
+.an{animation-fill-mode:backwards}
+.up{animation:up .65s cubic-bezier(.2,.8,.2,1) backwards}.fade{animation:fade .7s ease backwards}.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) backwards}
+.drivein{animation:drivein 1.5s cubic-bezier(.15,.75,.25,1) backwards}.sheet{animation:sheet .7s cubic-bezier(.2,.85,.2,1) backwards}.drop{animation:drop .6s cubic-bezier(.2,.9,.25,1.1) backwards}
+.bob{animation:bob .9s ease-in-out infinite}.hop{animation:hop 1.6s ease-in-out infinite;transform-origin:50% 100%}
+.spin{animation:spin 1.1s linear infinite;transform-box:fill-box;transform-origin:center}.blink{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}
+.pan{animation:pan 30s linear infinite}.dash{animation:dash .9s linear infinite}
+.draw{animation:draw 1.5s cubic-bezier(.3,.7,.2,1) .3s backwards}.knob{animation:knob 1.5s cubic-bezier(.3,.7,.2,1) .3s backwards}
+.grow{animation:grow 1.1s cubic-bezier(.3,.7,.2,1) .4s backwards;transform-origin:left}.rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) backwards;transform-box:fill-box;transform-origin:bottom}
+.sun{animation:sun 1.6s cubic-bezier(.2,.7,.2,1) backwards}.twinkle{animation:twinkle 3s ease-in-out infinite}.pulse{animation:pulse 1.8s ease-out infinite}
+.scan{animation:scan 2.4s ease-in-out infinite}.flame{animation:flame .5s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+.fall{animation:fall 1.5s cubic-bezier(.2,.7,.3,1) backwards;transform-box:fill-box}.sway{animation:sway 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:left bottom}
+.d1{animation-delay:0.09s}.d2{animation-delay:0.18s}.d3{animation-delay:0.27s}.d4{animation-delay:0.36s}.d5{animation-delay:0.45s}.d6{animation-delay:0.54s}.d7{animation-delay:0.63s}.d8{animation-delay:0.72s}.d9{animation-delay:0.81s}.d10{animation-delay:0.90s}.d11{animation-delay:0.99s}.d12{animation-delay:1.08s}.d13{animation-delay:1.17s}.d14{animation-delay:1.26s}.d15{animation-delay:1.35s}.d16{animation-delay:1.44s}.d17{animation-delay:1.53s}.d18{animation-delay:1.62s}.d19{animation-delay:1.71s}.d20{animation-delay:1.80s}.d21{animation-delay:1.89s}.d22{animation-delay:1.98s}.d23{animation-delay:2.07s}.d24{animation-delay:2.16s}.d25{animation-delay:2.25s}.d26{animation-delay:2.34s}.d27{animation-delay:2.43s}.d28{animation-delay:2.52s}.d29{animation-delay:2.61s}.d30{animation-delay:2.70s}
+@media (prefers-reduced-motion:reduce){.an{animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;overflow:hidden;background:#FFE6C9;color:#10251F;font-family:'Instrument Sans',system-ui,sans-serif">
+<div style="position:absolute;left:0;top:0px;width:390px;height:844px;overflow:hidden;background:#FFE6C9"><svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;left:0;top:0"><rect width="390" height="844" fill="#FFE6C9"></rect><rect y="360" width="390" height="298" fill="#FFD3A6"></rect><circle class="an sun" cx="195" cy="327" r="92" fill="#F4623A"></circle></svg><svg class="an pan" width="780" height="844" viewBox="0 0 780 844" aria-hidden="true" style="position:absolute;left:0;top:0;animation-duration:90s"><path d="M-15 654L60 426L135 654Z" fill="#EBA583"></path><path d="M60 426L135 654H69L52 529L66 494Z" fill="#D98A6A"></path><path d="M70 654L165 340L260 654Z" fill="#EBA583"></path><path d="M165 340L260 654H176L156 482L173 435Z" fill="#D98A6A"></path><path d="M205 654L275 454L345 654Z" fill="#EBA583"></path><path d="M275 454L345 654H283L268 544L281 514Z" fill="#D98A6A"></path><path d="M300 654L345 512L390 654Z" fill="#EBA583"></path><path d="M345 512L390 654H350L340 576L349 554Z" fill="#D98A6A"></path><g transform="translate(390 0)"><path d="M-15 654L60 426L135 654Z" fill="#EBA583"></path><path d="M60 426L135 654H69L52 529L66 494Z" fill="#D98A6A"></path><path d="M70 654L165 340L260 654Z" fill="#EBA583"></path><path d="M165 340L260 654H176L156 482L173 435Z" fill="#D98A6A"></path><path d="M205 654L275 454L345 654Z" fill="#EBA583"></path><path d="M275 454L345 654H283L268 544L281 514Z" fill="#D98A6A"></path><path d="M300 654L345 512L390 654Z" fill="#EBA583"></path><path d="M345 512L390 654H350L340 576L349 554Z" fill="#D98A6A"></path></g></svg><svg class="an pan" width="780" height="844" viewBox="0 0 780 844" aria-hidden="true" style="position:absolute;left:0;top:0;animation-duration:46s"><path d="M0 574C60 502 110 517 170 570S300 616 330 597S380 582 390 574V656H0Z" fill="#7FA08A"></path><g transform="translate(390 0)"><path d="M0 574C60 502 110 517 170 570S300 616 330 597S380 582 390 574V656H0Z" fill="#7FA08A"></path></g></svg><svg class="an pan" width="780" height="844" viewBox="0 0 780 844" aria-hidden="true" style="position:absolute;left:0;top:0;animation-duration:22s"><path d="M0 624C70 646 120 597 200 608S330 650 390 624V656H0Z" fill="#2C6B58"></path><path d="M24 524.8000000000001L54.7 583.7H38.8L73.5 628.5H27V644.6H21V628.5H-25.5L9.2 583.7H-6.7Z" fill="#2C6B58"></path><path d="M48 559.0L69.8 600.8H58.5L83.1 632.6H51V644.6H45V632.6H12.9L37.5 600.8H26.2Z" fill="#2C6B58"></path><path d="M212 540.0L238.7 591.3H224.9L255.1 630.3H215V644.6H209V630.3H168.9L199.1 591.3H185.3Z" fill="#2C6B58"></path><path d="M236 505.80000000000007L271.6 574.2H253.2L293.5 626.2H239V644.6H233V626.2H178.5L218.8 574.2H200.4Z" fill="#2C6B58"></path><path d="M258 555.2L280.8 598.9H269.0L294.7 632.1H261V644.6H255V632.1H221.3L247.0 598.9H235.2Z" fill="#2C6B58"></path><path d="M362 536.2L389.7 589.4H375.4L406.7 629.8H365V644.6H359V629.8H317.3L348.6 589.4H334.3Z" fill="#2C6B58"></path><g transform="translate(390 0)"><path d="M0 624C70 646 120 597 200 608S330 650 390 624V656H0Z" fill="#2C6B58"></path><path d="M24 524.8000000000001L54.7 583.7H38.8L73.5 628.5H27V644.6H21V628.5H-25.5L9.2 583.7H-6.7Z" fill="#2C6B58"></path><path d="M48 559.0L69.8 600.8H58.5L83.1 632.6H51V644.6H45V632.6H12.9L37.5 600.8H26.2Z" fill="#2C6B58"></path><path d="M212 540.0L238.7 591.3H224.9L255.1 630.3H215V644.6H209V630.3H168.9L199.1 591.3H185.3Z" fill="#2C6B58"></path><path d="M236 505.80000000000007L271.6 574.2H253.2L293.5 626.2H239V644.6H233V626.2H178.5L218.8 574.2H200.4Z" fill="#2C6B58"></path><path d="M258 555.2L280.8 598.9H269.0L294.7 632.1H261V644.6H255V632.1H221.3L247.0 598.9H235.2Z" fill="#2C6B58"></path><path d="M362 536.2L389.7 589.4H375.4L406.7 629.8H365V644.6H359V629.8H317.3L348.6 589.4H334.3Z" fill="#2C6B58"></path></g></svg><svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;left:0;top:0"><rect y="654" width="390" height="190" fill="#0E4539"></rect><rect y="666" width="390" height="30" fill="#0A332B"></rect><path class="an dash" d="M0 681H390" stroke="#FFB938" stroke-width="3" stroke-dasharray="24 20"></path></svg></div><div style="position:absolute;display:flex;flex-direction:column;left:0;right:0;top:128px;align-items:center;gap:10px"><h1 class="an pop" style="margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:72px;line-height:1;letter-spacing:-.045em">RigKeep</h1><p class="an up d5" style="margin:0;font-size:18px;font-weight:600">Know your rig. Skip the breakdowns.</p></div><div class="an drivein" style="position:absolute;left:85px;top:548px"><svg width="220" height="138" viewBox="0 0 210 132" role="img" aria-label="Roamy, the RigKeep trailer" style="display:block;flex:none;overflow:visible;"><g class="an bob"><path d="M172 108h26" stroke="#17231F" stroke-width="5" stroke-linecap="round"></path><path d="M187 108v18" stroke="#17231F" stroke-width="4" stroke-linecap="round"></path><circle cx="200" cy="108" r="4.5" fill="#17231F"></circle><rect x="174" y="84" width="13" height="22" rx="6" fill="#E8EFEA"></rect>
+<rect x="92" y="8" width="26" height="10" rx="4" fill="#0E3B32"></rect><path d="M20 112V64C20 32 44 16 84 16h36c36 0 54 26 54 62v34Z" fill="#FFB938"></path><path d="M20 112V64C20 32 44 16 84 16h8C56 18 34 36 34 66v46Z" fill="#FFD27A"></path>
+<path d="M20 84h154v20q0 8-8 8H28q-8 0-8-8Z" fill="#0F5A49"></path><path d="M20 82h154v6H20Z" fill="#FFF6E2"></path>
+<rect x="132" y="44" width="28" height="64" rx="9" fill="#F2A21C"></rect><circle cx="146" cy="60" r="8" fill="#CFEDE9"></circle><rect x="136" y="78" width="6" height="3" rx="1.5" fill="#10251F"></rect>
+<rect x="46" y="36" width="70" height="42" rx="14" fill="#FFF6E2"></rect><path d="M44.0 32h12.4v9a6.2 6.2 0 0 1-12.4 0Z" fill="#F4623A"></path><path d="M56.4 32h12.4v9a6.2 6.2 0 0 1-12.4 0Z" fill="#FFF6E2"></path><path d="M68.8 32h12.4v9a6.2 6.2 0 0 1-12.4 0Z" fill="#F4623A"></path><path d="M81.2 32h12.4v9a6.2 6.2 0 0 1-12.4 0Z" fill="#FFF6E2"></path><path d="M93.6 32h12.4v9a6.2 6.2 0 0 1-12.4 0Z" fill="#F4623A"></path><path d="M106.0 32h12.4v9a6.2 6.2 0 0 1-12.4 0Z" fill="#FFF6E2"></path><g class="an blink"><circle cx="67" cy="59" r="5.4" fill="#10251F"></circle><circle cx="95" cy="59" r="5.4" fill="#10251F"></circle><circle cx="69" cy="57" r="1.8" fill="#fff"></circle><circle cx="97" cy="57" r="1.8" fill="#fff"></circle></g><path d="M73 66q8 11 16 0Z" fill="#B23A1C"></path><circle cx="55" cy="68" r="4.6" fill="#F4623A" opacity=".45"></circle><circle cx="107" cy="68" r="4.6" fill="#F4623A" opacity=".45"></circle>
+<rect x="17" y="92" width="7" height="11" rx="3" fill="#F4623A"></rect><path d="M60 112a24 24 0 0 1 48 0Z" fill="#0B4236"></path><circle cx="84" cy="114" r="17" fill="#17231F"></circle><g class="an spin"><circle cx="84" cy="114" r="9" fill="#FFF6E2"></circle><path d="M84 106v16M76 114h16" stroke="#9DB0A7" stroke-width="2.6"></path></g></g></svg></div><div role="img" aria-label="Loading" style="position:absolute;left:135px;bottom:56px;width:120px;height:6px;border-radius:3px;background:rgba(255,246,226,.25);overflow:hidden"><span class="an grow" style="display:block;height:6px;border-radius:3px;background:#FFB938;animation-duration:2.4s"></span></div><a href="Welcome.dc.html" aria-label="Start" style="position:absolute;inset:0"></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = {}; }
+
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

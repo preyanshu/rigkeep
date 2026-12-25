@@ -1,25 +1,101 @@
 {
   "expo": {
-    "name": "app-tmp",
-    "slug": "app-tmp",
+    "name": "RigKeep",
+    "slug": "rigkeep",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.rigkeep.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0E3B32",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.rigkeep.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFE6C9",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "RigKeep uses the camera to read the date code on your tire. Nothing leaves your phone.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "RigHealthWidget",
+              "displayName": "Rig Health",
+              "description": "Rig Health and what is coming up.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./src/widgets/RigHealthWidget.tsx"
+              }
+            },
+            {
+              "name": "NextJobWidget",
+              "displayName": "Next job",
+              "description": "The one job to do next.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall"
+                ],
+                "initialLayout": "./src/widgets/NextJobWidget.tsx"
+              }
+            },
+            {
+              "name": "RigLockWidget",
+              "displayName": "RigKeep",
+              "description": "Rig Health and the next job on your Lock Screen.",
+              "ios": {
+                "supportedFamilies": [
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/RigLockWidget.tsx"
+              }
+            }
+          ]
+        }
+      ]
+    ],
+    "scheme": "rigkeep",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "revenueCat": {
+        "iosApiKey": "",
+        "androidApiKey": ""
+      }
     }
   }
 }
