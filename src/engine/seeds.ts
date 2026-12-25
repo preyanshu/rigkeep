@@ -1,0 +1,256 @@
+import type { TaskTemplate } from './types';
+
+/**
+ * Seed task templates. Every interval is a generic DEFAULT the owner can
+ * edit; none is a guarantee. Have an RV technician review this list before
+ * release, especially the fifth-wheel tasks.
+ *
+ * No torque value appears anywhere: the owner enters their manufacturer's spec.
+ */
+
+const MANUAL = 'Generic default. Follow your owner’s manual.';
+const TECH = 'Verify with a technician. Generic default. Follow your owner’s manual.';
+
+export const TEMPLATE_VERSION = 1;
+
+export const seedTemplates: readonly TaskTemplate[] = [
+  // CRITICAL
+  {
+    id: 'tire_age',
+    title: 'Tire age check',
+    tier: 'critical',
+    category: 'tires',
+    icon: 'tire',
+    trigger: { type: 'manufacture_date', component: 'tires', inspectFromYears: 5, inspectEveryMonths: 12, replaceAtYears: 7 },
+    requires: 'tires',
+    sourceNote: `Inspect yearly from year 5 and replace by year 7, counted from the tire date code. ${MANUAL}`,
+  },
+  {
+    id: 'tire_pressure',
+    title: 'Check tire pressure',
+    tier: 'critical',
+    category: 'tires',
+    icon: 'tire',
+    trigger: { type: 'calendar', everyMonths: 1 },
+    sourceNote: `Check cold tires, all wheels and the spare, against the pressure on your trailer’s tire label. ${MANUAL}`,
+  },
+  {
+    id: 'lug_nut_retorque',
+    title: 'Lug nut re-torque',
+    tier: 'critical',
+    category: 'tires',
+    icon: 'tire',
+    trigger: { type: 'event', event: 'wheel_mounted', atMiles: [10, 25, 50] },
+    sourceNote: `Re-torque at 10, 25 and 50 miles after any wheel is mounted, to your wheel manufacturer’s torque spec. ${MANUAL}`,
+  },
+  {
+    id: 'wheel_bearings',
+    title: 'Wheel bearing repack',
+    tier: 'critical',
+    category: 'brakes',
+    icon: 'bearing',
+    trigger: { type: 'mileage', everyMiles: 12_000, orEveryMonths: 12 },
+    sourceNote: `Repack every 12 months or 12,000 miles, whichever comes first. ${MANUAL}`,
+  },
+  {
+    id: 'brake_inspection',
+    title: 'Brake inspection',
+    tier: 'critical',
+    category: 'brakes',
+    icon: 'tire',
+    trigger: { type: 'calendar', everyMonths: 6 },
+    requires: 'electric_brakes',
+    sourceNote: `Inspect electric brakes every 6 months. ${MANUAL}`,
+  },
+  {
+    id: 'roof_inspection',
+    title: 'Roof seal inspection',
+    tier: 'critical',
+    category: 'roof',
+    icon: 'roof',
+    trigger: { type: 'calendar', everyMonths: 6 },
+    sourceNote: `Inspect roof sealant every 6 months. ${MANUAL}`,
+  },
+  {
+    id: 'roof_reseal',
+    title: 'Roof reseal',
+    tier: 'critical',
+    category: 'roof',
+    icon: 'roof',
+    trigger: { type: 'calendar', everyMonths: 24 },
+    sourceNote: `Reseal every 2 to 3 years; the default uses the earlier end. ${MANUAL}`,
+  },
+  {
+    id: 'propane_leak_check',
+    title: 'Propane leak check',
+    tier: 'critical',
+    category: 'propane',
+    icon: 'propane',
+    trigger: { type: 'calendar', everyMonths: 3 },
+    requires: 'propane_tanks',
+    sourceNote: `Leak check each season. ${MANUAL}`,
+  },
+  {
+    id: 'propane_tank_replace',
+    title: 'Propane tank replacement',
+    tier: 'critical',
+    category: 'propane',
+    icon: 'propane',
+    trigger: { type: 'manufacture_date', component: 'propane_tanks', replaceAtYears: 10 },
+    requires: 'propane_tanks',
+    sourceNote: `Replace tanks at 10 years from the date stamped on the collar. Local rules may differ. ${MANUAL}`,
+  },
+  {
+    id: 'lp_detector_replace',
+    title: 'LP detector replacement',
+    tier: 'critical',
+    category: 'propane',
+    icon: 'propane',
+    trigger: { type: 'manufacture_date', component: 'lp_detector', replaceAtYears: 5 },
+    requires: 'lp_detector',
+    sourceNote: `Replace the LP detector 5 years from its manufacture date. ${MANUAL}`,
+  },
+  {
+    id: 'smoke_co_alarm_replace',
+    title: 'Smoke and CO alarm replacement',
+    tier: 'critical',
+    category: 'power',
+    icon: 'bell',
+    trigger: { type: 'manufacture_date', component: 'smoke_co_alarm', replaceAtYears: 0 },
+    requires: 'smoke_co_alarm',
+    sourceNote: `Replace by the expiry date printed on each alarm. ${MANUAL}`,
+  },
+
+  // SEASONAL
+  {
+    id: 'winterize',
+    title: 'Winterize',
+    tier: 'seasonal',
+    category: 'water',
+    icon: 'snow',
+    trigger: { type: 'calendar', annual: { month: 10, day: 15 } },
+    sourceNote: `Default is mid-October; pick a date that matches your climate. ${MANUAL}`,
+  },
+  {
+    id: 'dewinterize',
+    title: 'De-winterize',
+    tier: 'seasonal',
+    category: 'water',
+    icon: 'water',
+    trigger: { type: 'calendar', annual: { month: 4, day: 1 } },
+    sourceNote: `Default is early April; pick a date that matches your climate. ${MANUAL}`,
+  },
+  {
+    id: 'battery_test',
+    title: 'Battery load test',
+    tier: 'seasonal',
+    category: 'power',
+    icon: 'battery',
+    trigger: { type: 'calendar', annual: { month: 3, day: 15 } },
+    sourceNote: `Load test the house battery each spring. ${MANUAL}`,
+  },
+  {
+    id: 'slide_lube',
+    title: 'Slide-out and seal lube',
+    tier: 'seasonal',
+    category: 'body',
+    icon: 'rig',
+    trigger: { type: 'calendar', everyMonths: 6 },
+    requires: 'slide_outs',
+    sourceNote: `Lube slide mechanisms and seals each spring and fall. ${MANUAL}`,
+  },
+  {
+    id: 'water_heater_flush',
+    title: 'Water heater flush',
+    tier: 'seasonal',
+    category: 'water',
+    icon: 'water',
+    trigger: { type: 'calendar', everyMonths: 12 },
+    requires: 'water_heater',
+    sourceNote: `Flush the water heater yearly. ${MANUAL}`,
+  },
+  {
+    id: 'anode_rod_check',
+    title: 'Anode rod check',
+    tier: 'seasonal',
+    category: 'water',
+    icon: 'water',
+    trigger: { type: 'calendar', everyMonths: 12 },
+    requires: 'anode_rod',
+    sourceNote: `Check the anode rod at the yearly flush. ${MANUAL}`,
+  },
+
+  // ROUTINE
+  {
+    id: 'ac_filter',
+    title: 'A/C filter',
+    tier: 'routine',
+    category: 'body',
+    icon: 'note',
+    trigger: { type: 'calendar', everyMonths: 3 },
+    requires: 'rooftop_ac',
+    sourceNote: `Clean or replace the rooftop A/C filter each season. ${MANUAL}`,
+  },
+  {
+    id: 'hitch_lube',
+    title: 'Hitch clean and lube',
+    tier: 'routine',
+    category: 'hitch',
+    icon: 'rig',
+    trigger: { type: 'calendar', everyMonths: 12 },
+    sourceNote: `Clean and lube the hitch yearly. ${MANUAL}`,
+  },
+  {
+    id: 'bolt_torque',
+    title: 'Torque RV and hitch bolts',
+    tier: 'routine',
+    category: 'hitch',
+    icon: 'rig',
+    trigger: { type: 'calendar', everyMonths: 6 },
+    sourceNote: `Check RV and hitch bolts every 6 months, to your manufacturer’s torque spec. ${MANUAL}`,
+  },
+  {
+    id: 'sanitize_water',
+    title: 'Sanitize fresh water system',
+    tier: 'routine',
+    category: 'water',
+    icon: 'water',
+    trigger: { type: 'calendar', everyMonths: 12 },
+    sourceNote: `Sanitize the fresh water system yearly and after storage. ${MANUAL}`,
+  },
+
+  // FIFTH WHEEL ONLY
+  {
+    id: 'king_pin_lube',
+    title: 'King pin and hitch plate',
+    tier: 'critical',
+    category: 'hitch',
+    icon: 'rig',
+    trigger: { type: 'calendar', everyMonths: 12 },
+    requires: 'king_pin_hitch',
+    rigTypes: ['fifth_wheel'],
+    sourceNote: `Inspect and lube the king pin and hitch plate yearly. ${TECH}`,
+  },
+  {
+    id: 'landing_gear_lube',
+    title: 'Landing gear lube',
+    tier: 'routine',
+    category: 'hitch',
+    icon: 'rig',
+    trigger: { type: 'calendar', everyMonths: 12 },
+    rigTypes: ['fifth_wheel'],
+    sourceNote: `Lube the landing gear yearly. ${TECH}`,
+  },
+  {
+    id: 'pin_box_inspection',
+    title: 'Pin box and frame inspection',
+    tier: 'critical',
+    category: 'hitch',
+    icon: 'rig',
+    trigger: { type: 'calendar', everyMonths: 3 },
+    rigTypes: ['fifth_wheel'],
+    sourceNote: `Inspect the pin box and frame each season. ${TECH}`,
+  },
+];
+
+export const templatesById: ReadonlyMap<string, TaskTemplate> = new Map(seedTemplates.map((t) => [t.id, t]));
