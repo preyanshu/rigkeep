@@ -36,6 +36,7 @@ RigKeep is an offline-first maintenance tracker for US owners of **travel traile
 - [Testing](#testing)
 - [Status and what's left](#status-and-whats-left)
 - [Before release](#before-release)
+- [License](#license)
 
 ---
 
@@ -313,3 +314,9 @@ All ten build phases in `RigKeep/PROMPT.md` are complete and were checked on an 
 - [ ] Have an **RV technician review the task seed list** (`src/engine/seeds.ts`), especially the fifth-wheel tasks and their tiers.
 - [ ] Confirm pricing and the trial length (currently placeholders: $29 a year or $3.99 a month, with a 7-day trial).
 - [ ] Publish the privacy policy at a public URL for the App Store listing.
+
+---
+
+## License
+
+[MIT](LICENSE) © 2026 Preyanshu Mishra
