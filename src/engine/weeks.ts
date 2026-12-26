@@ -1,4 +1,5 @@
 import { addDays, diffDays, weekStart, type ISODate } from './dates';
+import type { StoragePeriod } from './storage';
 import { completeInstance, componentMap, computeNextDue } from './schedule';
 import type { WeekResult } from './streak';
 import type { Component, TaskInstance, TaskTemplate } from './types';
@@ -49,6 +50,7 @@ export function criticalWeeks(args: {
   logs: readonly ReplayLog[];
   start: ISODate;
   today: ISODate;
+  storage?: readonly StoragePeriod[];
 }): WeekResult[] {
   const parts = componentMap(args.components);
   const lines = timelines(args.instances, args.templates, args.logs, args.start);
@@ -60,7 +62,7 @@ export function criticalWeeks(args: {
       const day = addDays(week, i);
       if (diffDays(args.start, day) < 0) continue;
       overdue = lines.some((line) => {
-        const due = computeNextDue(line.template, stateOn(line, day), { parts, today: day });
+        const due = computeNextDue(line.template, stateOn(line, day), { parts, today: day, storage: args.storage });
         return !due.inactive && !due.awaitingDate && due.date != null && diffDays(due.date, day) > 0;
       });
     }

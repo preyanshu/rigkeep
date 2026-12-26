@@ -160,3 +160,142 @@ describe('Pro rules in the planner', () => {
     ]);
   });
 });
+
+describe('backup nudge', () => {
+  const base = { input: input([]), prefs, snoozed: {}, today: '2026-12-25' };
+  const backups = (p: ReturnType<typeof planNotifications>) => p.filter((n) => n.category === 'backup');
+
+  it('goes out once, on the due day', () => {
+    const b = backups(planNotifications({ ...base, nowMinutes: EARLY, backupDueOn: '2026-12-30' }));
+    expect(b.map((n) => [n.id, n.date, n.hour])).toEqual([['backup', '2026-12-30', 9]]);
+  });
+
+  it('moves to the next slot once the due day has passed', () => {
+    expect(backups(planNotifications({ ...base, nowMinutes: EARLY, backupDueOn: '2026-12-01' }))[0]?.date).toBe('2026-12-25');
+    expect(backups(planNotifications({ ...base, nowMinutes: 10 * 60, backupDueOn: '2026-12-01' }))[0]?.date).toBe('2026-12-26');
+  });
+
+  it('waits when the due day is beyond the plan, or nothing is due', () => {
+    expect(backups(planNotifications({ ...base, nowMinutes: EARLY, backupDueOn: '2027-02-01' }))).toEqual([]);
+    expect(backups(planNotifications({ ...base, nowMinutes: EARLY, backupDueOn: null }))).toEqual([]);
+  });
+});
+
+describe('warranty heads-ups', () => {
+  const base = { input: input([]), prefs, snoozed: {}, today: '2026-12-25', nowMinutes: EARLY };
+  const warranty = {
+    purchase: { purchasedOn: '2026-12-08', dealerName: null, dealerPhone: null, registered: false },
+    coverages: [{ id: 'c1', rigId: 'r', kind: 'base' as const, title: 'Base warranty', provider: null, startsOn: '2026-01-30', endsOn: '2027-01-30' }],
+    issues: [
+      {
+        id: 'i1',
+        rigId: 'r',
+        warrantyId: 'c1',
+        title: 'Slide leak',
+        note: null,
+        foundOn: '2026-12-20',
+        reportedOn: null,
+        claimNumber: null,
+        status: 'found' as const,
+        resolvedOn: null,
+        photos: [],
+      },
+    ],
+  };
+  const ids = () =>
+    planNotifications({ ...base, warranty })
+      .filter((n) => n.category === 'warranty')
+      .map((n) => [n.id, n.date]);
+
+  it('warns a week before the registration deadline and on the day', () => {
+    expect(ids()).toContainEqual(['warranty-register-7-2027-01-07', '2026-12-31']);
+    expect(ids()).toContainEqual(['warranty-register-0-2027-01-07', '2027-01-07']);
+  });
+
+  it('nudges to report a found issue six days before its 20-day mark', () => {
+    expect(ids()).toContainEqual(['warranty-report-6-i1', '2027-01-03']);
+    // The day itself (Jan 9) is past the 14-day plan.
+    expect(ids().some(([id]) => id === 'warranty-report-0-i1')).toBe(false);
+  });
+
+  it('gives 30 days notice before coverage ends', () => {
+    expect(ids()).toContainEqual(['warranty-ending-c1-2027-01-30', '2026-12-31']);
+  });
+
+  it('stops once registered and reported', () => {
+    const done = {
+      ...warranty,
+      purchase: { ...warranty.purchase, registered: true },
+      issues: warranty.issues.map((i) => ({ ...i, status: 'reported' as const })),
+    };
+    const left = planNotifications({ ...base, warranty: done }).filter((n) => n.category === 'warranty');
+    expect(left.map((n) => n.id)).toEqual(['warranty-ending-c1-2027-01-30']);
+  });
+});
+
+describe('renewal reminders', () => {
+  const base = { input: input([]), prefs, snoozed: {}, today: '2026-12-25', nowMinutes: EARLY };
+  const doc = {
+    id: 'reg',
+    rigId: 'r',
+    kind: 'registration' as const,
+    title: 'Registration',
+    provider: null,
+    number: null,
+    phone: null,
+    expiresOn: '2027-01-03',
+    permanent: false,
+    remindDays: 30,
+    note: null,
+    photos: [],
+  };
+  const renewals = (docs: (typeof doc)[]) =>
+    planNotifications({ ...base, docs })
+      .filter((n) => n.category === 'binder')
+      .map((n) => [n.date, n.title]);
+
+  it('reminds a week before and on the day (the 30-day mark has passed)', () => {
+    expect(renewals([doc])).toEqual([
+      ['2026-12-27', 'Registration expires in 7 days'],
+      ['2027-01-03', 'Registration expires today'],
+    ]);
+  });
+
+  it('never reminds for permanent plates', () => {
+    expect(renewals([{ ...doc, permanent: true }])).toEqual([]);
+  });
+});
+
+describe('storage and generator', () => {
+  const base = { prefs, snoozed: {}, today: '2026-12-25', nowMinutes: EARLY };
+
+  it('stops trip prompts while stored', () => {
+    // Late spring: Fridays have trip prompts unless stored.
+    const spring = { ...base, today: '2027-05-03' };
+    const trips = (storage: { from: string; to: string | null }[]) =>
+      planNotifications({ ...spring, input: { ...input([], [], '2027-05-03'), storage } }).filter((n) => n.category === 'trip').length;
+    expect(trips([])).toBeGreaterThan(0);
+    expect(trips([{ from: '2027-04-01', to: null }])).toBe(0);
+  });
+
+  it('reminds for the monthly run and a time-based oil change', () => {
+    const generator = {
+      id: 'g',
+      rigId: 'r',
+      kind: 'onboard' as const,
+      hours: 100,
+      hoursUpdatedOn: '2026-12-01',
+      oilEveryHours: 150,
+      oilEveryMonths: 12,
+      lastOilHours: 60,
+      lastOilOn: '2025-12-30',
+      exerciseMonthly: true,
+      lastExerciseOn: '2025-12-28',
+    };
+    const g = planNotifications({ ...base, input: input([]), generator }).filter((n) => n.category === 'generator');
+    expect(g.map((n) => [n.id, n.date])).toEqual([
+      ['generator-oil-2026-12-30', '2026-12-30'],
+      ['generator-run-2026-01-27', '2026-12-25'],
+    ]);
+  });
+});

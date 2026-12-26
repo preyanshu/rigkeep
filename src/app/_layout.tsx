@@ -38,6 +38,12 @@ export default function RootLayout() {
           <Stack.Screen name="paywall" options={{ animation: 'fade', presentation: 'fullScreenModal', gestureEnabled: false }} />
           <Stack.Screen name="add-rig" options={{ presentation: 'modal' }} />
           <Stack.Screen name="privacy" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="backup" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="warranty" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="seals" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="binder" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="resale" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="seal-check" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>

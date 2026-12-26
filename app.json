@@ -37,7 +37,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "RigKeep uses the camera to read the date code on your tire. Nothing leaves your phone.",
+          "cameraPermission": "RigKeep uses the camera to read your tire date code and to take photos for your log. Nothing leaves your phone.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

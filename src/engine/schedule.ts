@@ -1,4 +1,5 @@
 import { addDays, addMonths, addYears, diffDays, maxDate, toISO, year, type ISODate } from './dates';
+import { extendForStorage, type StoragePeriod } from './storage';
 import type {
   Component,
   ComponentKind,
@@ -140,7 +141,12 @@ function needsFirstDue(t: TaskTemplate): boolean {
   return (tr.type === 'calendar' && 'everyMonths' in tr) || tr.type === 'mileage';
 }
 
-export type DueContext = { parts: ComponentMap; today: ISODate };
+export type DueContext = {
+  parts: ComponentMap;
+  today: ISODate;
+  /** Storage stretches: use-based jobs don't count them toward their interval. */
+  storage?: readonly StoragePeriod[];
+};
 
 /** Next due date and/or odometer reading for one instance. */
 export function computeNextDue(t: TaskTemplate, i: TaskInstance, ctx: DueContext): NextDue {
@@ -167,7 +173,10 @@ export function computeNextDue(t: TaskTemplate, i: TaskInstance, ctx: DueContext
         return { ...out, date: nextAnnual(tr.annual.month, tr.annual.day, from) };
       }
       const months = iv.months ?? 12;
-      return { ...out, date: i.lastDoneOn ? addMonths(i.lastDoneOn, months) : fallback };
+      const due = i.lastDoneOn ? addMonths(i.lastDoneOn, months) : fallback;
+      if (!t.pausesInStorage || !ctx.storage?.length) return { ...out, date: due };
+      const start = i.lastDoneOn ?? addMonths(fallback, -months);
+      return { ...out, date: extendForStorage(start, due, ctx.storage, ctx.today) };
     }
 
     case 'mileage': {

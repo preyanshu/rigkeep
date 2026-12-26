@@ -58,6 +58,8 @@ type State = {
   draft: OnboardingDraft;
   hydrate: () => Promise<OnboardingDraft>;
   update: (patch: Partial<OnboardingDraft>) => void;
+  /** Forgets the in-memory draft (after a restore replaced the database). */
+  reset: () => void;
 };
 
 let writeChain: Promise<void> = Promise.resolve();
@@ -84,6 +86,7 @@ export const useOnboarding = create<State>((set, get) => ({
     set({ draft });
     persist(draft);
   },
+  reset: () => set({ hydrated: false, draft: initialDraft() }),
 }));
 
 /** Waits for pending draft writes (before leaving onboarding). */

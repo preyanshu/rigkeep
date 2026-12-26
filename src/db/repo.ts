@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { todayISO, type ISODate } from '@/engine/dates';
 import type { EvaluateInput } from '@/engine/evaluate';
 import type { ReplayLog } from '@/engine/weeks';
+import type { StoragePeriod } from '@/engine/storage';
 import { completeInstance, generateTasksForRig, type GenerateInput } from '@/engine/schedule';
 import { templatesById } from '@/engine/seeds';
 import type {
@@ -340,7 +341,35 @@ export async function loadEvaluateInput(db: Db, rigId: string, today: ISODate = 
     templates: templatesById,
     today,
     readings: await listOdometerReadings(db, rigId),
+    storage: await listStorage(db, rigId),
   };
+}
+
+// ---------- storage ----------
+
+export async function listStorage(db: Db, rigId: string): Promise<StoragePeriod[]> {
+  const rows = await db.getAllAsync<{ from_on: string; to_on: string | null }>(
+    'SELECT from_on, to_on FROM storage_periods WHERE rig_id = ? ORDER BY from_on',
+    rigId,
+  );
+  return rows.map((r) => ({ from: r.from_on, to: r.to_on }));
+}
+
+/** Puts the rig in storage from this day (ignored if it's already stored). */
+export async function startStorage(db: Db, rigId: string, from: ISODate): Promise<void> {
+  const open = await db.getFirstAsync<{ id: string }>('SELECT id FROM storage_periods WHERE rig_id = ? AND to_on IS NULL', rigId);
+  if (open) return;
+  await db.runAsync('INSERT INTO storage_periods (id, rig_id, from_on, to_on, created_at) VALUES (?, ?, ?, NULL, ?)', newId(), rigId, from, nowStamp());
+}
+
+/** Takes the rig out of storage on this day (never before it went in). */
+export async function endStorage(db: Db, rigId: string, to: ISODate): Promise<void> {
+  await db.runAsync(
+    'UPDATE storage_periods SET to_on = CASE WHEN from_on > ? THEN from_on ELSE ? END WHERE rig_id = ? AND to_on IS NULL',
+    to,
+    to,
+    rigId,
+  );
 }
 
 

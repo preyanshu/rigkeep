@@ -45,3 +45,20 @@ export function discardAllPhotos(): void {
 export function photoFileUri(stored: StoredPhoto): string {
   return new File(Paths.document, stored).uri;
 }
+
+const MIME: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', webp: 'image/webp' };
+
+/** Stored photos as data: URIs, for PDFs. Missing files are left out. */
+export async function photoDataUris(paths: readonly string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const path of paths) {
+    const mime = MIME[path.split('.').pop()?.toLowerCase() ?? ''];
+    if (!mime || out[path]) continue;
+    try {
+      out[path] = `data:${mime};base64,${await new File(Paths.document, path).base64()}`;
+    } catch {
+      // Missing photo: the PDF goes without it.
+    }
+  }
+  return out;
+}

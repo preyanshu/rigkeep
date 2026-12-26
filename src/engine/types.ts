@@ -75,6 +75,8 @@ export type TaskTemplate = {
   rigTypes?: readonly RigType[];
   /** Where the generic default comes from. Always ends with the owner's-manual reminder. */
   sourceNote: string;
+  /** Use-based (lube, filters): its interval stops counting while the rig is in storage. */
+  pausesInStorage?: true;
 };
 
 export type Rig = {

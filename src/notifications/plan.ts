@@ -1,6 +1,10 @@
 import { addDays, addYears, dayNumber, diffDays, month, type ISODate } from '@/engine/dates';
 import { evaluateRig, type EvaluateInput } from '@/engine/evaluate';
+import { currentStorage } from '@/engine/storage';
 import { strings } from '@/strings';
+import { registerBy, reportBy, type WarrantyInput } from '@/warranty/warranty';
+import { renewalReminderDays, type Doc } from '@/binder/binder';
+import { exerciseDue, oilDue, type Generator } from '@/rig/generator';
 
 /** Days ahead we keep scheduled (iOS allows 64 pending; we stay far below). */
 export const PLAN_DAYS = 14;
@@ -29,7 +33,11 @@ export type NotifyData =
   | { kind: 'jobs'; instanceIds: string[] }
   | { kind: 'trip' }
   | { kind: 'tire' }
-  | { kind: 'trial' };
+  | { kind: 'trial' }
+  | { kind: 'backup' }
+  | { kind: 'warranty' }
+  | { kind: 'binder' }
+  | { kind: 'generator' };
 
 export type PlannedNotification = {
   /** Stable identifier: the same plan always produces the same ids (no duplicates). */
@@ -39,7 +47,7 @@ export type PlannedNotification = {
   minute: number;
   title: string;
   body: string;
-  category: 'jobs' | 'trip' | 'tire' | 'trial';
+  category: 'jobs' | 'trip' | 'tire' | 'trial' | 'backup' | 'warranty' | 'binder' | 'generator';
   data: NotifyData;
 };
 
@@ -74,8 +82,16 @@ export function planNotifications(args: {
   mileageReminders?: boolean;
   /** Last day of a free trial: the paywall promises a Day 5 reminder. */
   trialEndsOn?: ISODate | null;
+  /** Day a backup becomes due (one nudge, on that day or the next open slot). */
+  backupDueOn?: ISODate | null;
+  /** Purchase, coverage and issues: registration, reporting and coverage-ending heads-ups. */
+  warranty?: WarrantyInput | null;
+  /** Papers with renewal dates: registration, insurance, roadside, inspections. */
+  docs?: readonly Doc[] | null;
+  /** Optional generator: oil change by date, and the monthly run. */
+  generator?: Generator | null;
 }): PlannedNotification[] {
-  const { input, prefs, snoozed, today, nowMinutes, mileageReminders = true, trialEndsOn = null } = args;
+  const { input, prefs, snoozed, today, nowMinutes, mileageReminders = true, trialEndsOn = null, backupDueOn = null, warranty = null, docs = null, generator = null } = args;
   if (!prefs.enabled) return [];
   const time = clampDailyTime(prefs.dailyTime);
   const at = toMinutes(time);
@@ -111,7 +127,9 @@ export function planNotifications(args: {
     }
 
     // Trip-season prompt on Fridays.
-    if (prefs.tripPrompts && TRIP_MONTHS.has(month(day)) && weekday(day) === TRIP_WEEKDAY) {
+    // No trip prompts while the rig is in storage.
+    const stored = currentStorage(input.storage ?? [], day) != null;
+    if (prefs.tripPrompts && !stored && TRIP_MONTHS.has(month(day)) && weekday(day) === TRIP_WEEKDAY) {
       plan.push({ id: `trip-${day}`, date: day, hour, minute, title: n.tripTitle, body: n.tripBody, category: 'trip', data: { kind: 'trip' } });
     }
   }
@@ -152,6 +170,76 @@ export function planNotifications(args: {
         category: 'trial',
         data: { kind: 'trial' },
       });
+    }
+  }
+
+  // One backup nudge: on the due day, or the first slot left if that has passed.
+  if (backupDueOn) {
+    let day = diffDays(today, backupDueOn) > 0 ? backupDueOn : today;
+    if (day === today && nowMinutes >= at) day = addDays(today, 1);
+    if (diffDays(today, day) < PLAN_DAYS) {
+      plan.push({ id: 'backup', date: day, hour, minute, title: strings.backup.notifyTitle, body: strings.backup.notifyBody, category: 'backup', data: { kind: 'backup' } });
+    }
+  }
+
+  if (warranty) {
+    const w = strings.warranty.notify;
+    const fmt = (d: ISODate) => `${strings.dates.monthsFull[month(d) - 1] as string} ${Number(d.slice(8, 10))}`;
+    const on = (day: ISODate, id: string, title: string, body: string) => {
+      const offset = diffDays(today, day);
+      if (offset < 0 || offset >= PLAN_DAYS || (offset === 0 && nowMinutes >= at)) return;
+      plan.push({ id, date: day, hour, minute, title, body, category: 'warranty', data: { kind: 'warranty' } });
+    };
+    const reg = registerBy(warranty.purchase);
+    if (reg) {
+      on(addDays(reg, -7), `warranty-register-7-${reg}`, w.registerTitle(fmt(reg)), w.registerBody);
+      on(reg, `warranty-register-0-${reg}`, w.registerTitle(fmt(reg)), w.registerBody);
+    }
+    for (const issue of warranty.issues) {
+      const by = reportBy(issue);
+      if (!by) continue;
+      on(addDays(by, -6), `warranty-report-6-${issue.id}`, w.reportTitle(issue.title), w.reportBody(fmt(by)));
+      on(by, `warranty-report-0-${issue.id}`, w.reportTitle(issue.title), w.reportBody(fmt(by)));
+    }
+    for (const c of warranty.coverages) {
+      on(addDays(c.endsOn, -30), `warranty-ending-${c.id}-${c.endsOn}`, w.endingTitle(c.title), w.endingBody);
+    }
+  }
+
+  for (const d of docs ?? []) {
+    for (const day of renewalReminderDays(d)) {
+      const offset = diffDays(today, day);
+      if (offset < 0 || offset >= PLAN_DAYS || (offset === 0 && nowMinutes >= at)) continue;
+      plan.push({
+        id: `binder-${d.id}-${day}`,
+        date: day,
+        hour,
+        minute,
+        title: strings.binder.notify.soonTitle(d.title, diffDays(day, d.expiresOn as string)),
+        body: strings.binder.notify.soonBody,
+        category: 'binder',
+        data: { kind: 'binder' },
+      });
+    }
+  }
+
+  if (generator) {
+    const g = strings.generator;
+    const slot = (day: ISODate) => {
+      // Already past: the first slot left (today if before the summary time, else tomorrow).
+      let d = diffDays(today, day) > 0 ? day : today;
+      if (d === today && nowMinutes >= at) d = addDays(today, 1);
+      return diffDays(today, d) < PLAN_DAYS ? d : null;
+    };
+    const oil = oilDue(generator, today);
+    const oilDay = oil.byDate ? slot(oil.byDate) : null;
+    if (oilDay) {
+      plan.push({ id: `generator-oil-${oil.byDate}`, date: oilDay, hour, minute, title: g.notifyOil, body: g.notifyOilBody, category: 'generator', data: { kind: 'generator' } });
+    }
+    const run = exerciseDue(generator, today);
+    const runDay = run ? slot(run.dueOn) : null;
+    if (run && runDay) {
+      plan.push({ id: `generator-run-${run.dueOn}`, date: runDay, hour, minute, title: g.notifyRun, body: g.notifyRunBody, category: 'generator', data: { kind: 'generator' } });
     }
   }
 

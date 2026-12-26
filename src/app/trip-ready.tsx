@@ -52,6 +52,7 @@ export default function TripReady() {
         logs: await listReplayLogs(db, input.rig.id),
         start,
         today,
+        storage: input.storage,
       });
       setWeeks(streak(history));
     })();

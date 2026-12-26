@@ -151,6 +151,21 @@ export default function History() {
           <Text style={[type.labelLarge, styles.flex]}>{t.export}</Text>
           {!isPro && <Tag tone="pro" label={strings.common.pro} style={styles.tagCenter} />}
         </Pressable>
+
+        <Pressable
+          onPress={() => router.push('/resale')}
+          style={styles.export}
+          accessibilityRole="button"
+          accessibilityLabel={isPro ? strings.resale.entry : `${strings.resale.entry}, ${strings.common.pro}`}
+          accessibilityHint={strings.resale.entrySub}
+        >
+          <IconBubble icon="star" size="md" />
+          <View style={styles.flex}>
+            <Text style={type.labelLarge}>{strings.resale.entry}</Text>
+            <Text style={[type.caption, styles.muted]}>{strings.resale.entrySub}</Text>
+          </View>
+          {!isPro && <Tag tone="pro" label={strings.common.pro} style={styles.tagCenter} />}
+        </Pressable>
       </ScrollView>
 
       <LogDetailSheet log={open} onClose={() => setOpen(null)} />

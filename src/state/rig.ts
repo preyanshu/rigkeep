@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { getDatabase } from '@/db/database';
 import {
+  endStorage,
   getNotificationPrefs,
+  startStorage,
   getSetting,
   listRigs,
   setSetting,
@@ -22,6 +24,7 @@ import { ACTIVE_RIG_KEY } from '@/onboarding/saveRig';
 import { syncNotifications } from '@/notifications/scheduler';
 import { syncWidgets } from '@/widgets/sync';
 import { discardPhoto, keepPhoto } from '@/photos';
+import { deleteSealChecksForLog } from '@/rig/repo';
 
 const TRIP_READY_KEY = 'tripReady';
 
@@ -56,6 +59,8 @@ type State = {
   setLugSpec: (spec: string | null) => Promise<void>;
   /** Makes another rig the active one. */
   switchRig: (rigId: string) => Promise<void>;
+  /** Puts the rig in storage (use-based jobs pause) or takes it out. */
+  setStored: (stored: boolean, on: ISODate) => Promise<void>;
 };
 
 export const useRig = create<State>((set, get) => {
@@ -152,13 +157,25 @@ export const useRig = create<State>((set, get) => {
       await get().load();
     },
 
+    setStored: async (stored, on) => {
+      const rigId = get().input?.rig.id;
+      if (!rigId) return;
+      const db = await getDatabase();
+      if (stored) await startStorage(db, rigId, on);
+      else await endStorage(db, rigId, on);
+      await get().load();
+    },
+
     switchRig: async (rigId) => {
       await setSetting(await getDatabase(), ACTIVE_RIG_KEY, rigId);
       await get().load();
     },
 
     undo: async (logId) => {
-      discardPhoto(await undoLog(await getDatabase(), logId));
+      const db = await getDatabase();
+      discardPhoto(await undoLog(db, logId));
+      // A seal check saved with this job goes too.
+      (await deleteSealChecksForLog(db, logId)).forEach(discardPhoto);
       await get().load();
     },
   };
