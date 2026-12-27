@@ -13,7 +13,7 @@ import { type } from '@/theme/typography';
 const s = strings.rig;
 
 /** Tire life bar: age against 7 years, with the year-5 mark. Tap to change the date. */
-export function TireLifeCard({ tires, onPress }: { tires: Component | undefined; onPress: () => void }) {
+export function TireLifeCard({ tires, oldest, onPress }: { tires: Component | undefined; oldest?: string | null; onPress: () => void }) {
   const reduced = useReducedMotion();
   const age = tires?.date ? tireAge(tires.date, todayISO(), tires.dateIsEstimate) : null;
   const fill = useSharedValue(reduced ? (age?.lifeFraction ?? 0) : 0);
@@ -32,13 +32,14 @@ export function TireLifeCard({ tires, onPress }: { tires: Component | undefined;
       : s.installed(monthYear(tires.date));
   const ageText = age ? s.age(age.years, age.months) : '';
   const note = age ? s.tireNote[age.stage] : '';
+  const where = oldest ? strings.tires.oldest(oldest) : null;
 
   return (
     <Pressable
       onPress={onPress}
       style={styles.card}
       accessibilityRole="button"
-      accessibilityLabel={age ? s.tireA11y(ageText, note) : `${s.tireLife}. ${s.addTireDate}`}
+      accessibilityLabel={age ? `${s.tireA11y(ageText, note)}${where ? ` ${where}.` : ''}` : `${s.tireLife}. ${s.addTireDate}`}
     >
       <View style={styles.row}>
         <Text style={type.label}>{s.tireLife}</Text>
@@ -54,6 +55,7 @@ export function TireLifeCard({ tires, onPress }: { tires: Component | undefined;
           <Text style={type.caption}>{note}</Text>
         </View>
       )}
+      {where && <Text style={[type.caption, styles.muted]}>{where}</Text>}
     </Pressable>
   );
 }

@@ -63,7 +63,17 @@ export default function Welcome() {
 
       <Rise index={8} style={[styles.actions, { bottom: Math.max(insets.bottom, 12) - 12 }]}>
         <Button label={t.cta} onPress={() => router.push('/onboarding/how-it-works')} />
-        <Button label={t.restore} variant="ghost" onPress={() => Alert.alert(t.restoreTitle, t.restoreBody)} />
+        <Button
+          label={t.restore}
+          variant="ghost"
+          onPress={() =>
+            Alert.alert(t.restoreChoose, undefined, [
+              { text: t.restoreBackup, onPress: () => router.push('/backup') },
+              { text: t.restorePurchase, onPress: () => Alert.alert(t.restoreTitle, t.restoreBody) },
+              { text: t.restoreCancel, style: 'cancel' },
+            ])
+          }
+        />
       </Rise>
     </View>
   );

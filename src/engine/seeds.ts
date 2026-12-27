@@ -54,6 +54,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   },
   {
     id: 'brake_inspection',
+    pausesInStorage: true,
     title: 'Brake inspection',
     tier: 'critical',
     category: 'brakes',
@@ -151,6 +152,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   },
   {
     id: 'slide_lube',
+    pausesInStorage: true,
     title: 'Slide-out and seal lube',
     tier: 'seasonal',
     category: 'body',
@@ -161,6 +163,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   },
   {
     id: 'water_heater_flush',
+    pausesInStorage: true,
     title: 'Water heater flush',
     tier: 'seasonal',
     category: 'water',
@@ -171,6 +174,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   },
   {
     id: 'anode_rod_check',
+    pausesInStorage: true,
     title: 'Anode rod check',
     tier: 'seasonal',
     category: 'water',
@@ -183,6 +187,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   // ROUTINE
   {
     id: 'ac_filter',
+    pausesInStorage: true,
     title: 'A/C filter',
     tier: 'routine',
     category: 'body',
@@ -193,6 +198,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   },
   {
     id: 'hitch_lube',
+    pausesInStorage: true,
     title: 'Hitch clean and lube',
     tier: 'routine',
     category: 'hitch',
@@ -202,6 +208,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   },
   {
     id: 'bolt_torque',
+    pausesInStorage: true,
     title: 'Torque RV and hitch bolts',
     tier: 'routine',
     category: 'hitch',
@@ -211,6 +218,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   },
   {
     id: 'sanitize_water',
+    pausesInStorage: true,
     title: 'Sanitize fresh water system',
     tier: 'routine',
     category: 'water',
@@ -222,6 +230,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   // FIFTH WHEEL ONLY
   {
     id: 'king_pin_lube',
+    pausesInStorage: true,
     title: 'King pin and hitch plate',
     tier: 'critical',
     category: 'hitch',
@@ -233,6 +242,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   },
   {
     id: 'landing_gear_lube',
+    pausesInStorage: true,
     title: 'Landing gear lube',
     tier: 'routine',
     category: 'hitch',
@@ -243,6 +253,7 @@ export const seedTemplates: readonly TaskTemplate[] = [
   },
   {
     id: 'pin_box_inspection',
+    pausesInStorage: true,
     title: 'Pin box and frame inspection',
     tier: 'critical',
     category: 'hitch',

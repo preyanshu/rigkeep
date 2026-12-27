@@ -21,6 +21,7 @@ RigKeep is an offline-first maintenance tracker for US owners of **travel traile
 ## Contents
 
 - [Features](#features)
+- [What's new in v1.1](#whats-new-in-v11)
 - [Getting started](#getting-started)
 - [Expo Go vs a development build](#expo-go-vs-a-development-build)
 - [Scripts](#scripts)
@@ -67,7 +68,26 @@ RigKeep is an offline-first maintenance tracker for US owners of **travel traile
   - **Mark done**, **Tomorrow** and **Open** buttons.
   - Trip-season prompts on Fridays from April to October, and tire-age heads-ups.
 - **iOS widgets:** Rig Health (small and medium), Next job (small), and Lock Screen widgets (circular, rectangular and inline), fed a 14-day timeline so the day rolls over without opening the app.
-- **Pro:** more rigs, mileage-based reminders and the service history PDF. Free keeps one rig, the core loop, date reminders and widgets.
+- **Pro:** more rigs, mileage-based reminders, the service history PDF and the resale packet. Free keeps one rig, the core loop, date reminders, widgets and everything else in v1.1.
+
+---
+
+## What's new in v1.1
+
+Picked from research into what towable owners ask for and what other RV apps offer. Everything below lives on the phone and works offline. Find it on **My rig → Your data** unless noted.
+
+| Feature | What it does |
+|---|---|
+| **Backup and restore** | One file with every rig, job, cost, note and photo, saved through the share sheet to Files, iCloud Drive or Google Drive. Restore it on a new phone, including from Welcome. The app reminds you a month after your last backup if something changed. |
+| **Warranty** | Purchase date and dealer, each coverage with its time left, and an issue tracker with photos: found, reported, approved, fixed or denied, plus claim numbers. Reminders cover registering within 30 days, reporting a problem within 20 days, and coverage ending. **Send issues to my dealer** makes a PDF with photos. |
+| **Tires, one by one** | Tap Tire life. Set axles and a spare, and give each tire its own date code, so replacing one doesn't reset the rest. Tire life follows the oldest road tire. |
+| **Seal checks** | A guided walk around the roof, caps, windows, slides and seams, with a photo and a verdict for each. It logs the roof seal inspection, tracks whether checks come about every 3 months (what many warranties ask for), turns "needs work" into a warranty issue, and shares a seal record PDF. |
+| **Rig binder** | VIN (checked as you type), make, model and plate, plus a button that opens NHTSA's recall lookup. Papers have renewal dates or **Never expires**, reminders, card photos and a call button. Appliance models and serial numbers have data plate photos. |
+| **Storage** | Put the rig in storage and use-based jobs (lube, filters, sanitizing) stop counting the stored days. Roof, battery, propane and alarm checks keep their dates, and trip prompts pause. On return, it offers the pre-trip check. |
+| **Generator** (optional) | A parts tile for built-in or portable generators: oil changes by hour meter or months, with a 20-hour break-in change and the monthly run. Oil changes appear in History. |
+| **Resale packet** (Pro) | From History or My rig. One PDF for a buyer: IDs, key dates, tires, seal record, serial numbers, warranty work, generator and the full service history. Costs, notes, photos, open issues and the plate are your choice. Insurance, registration and phone numbers are never included. |
+
+Four database migrations (2–5 in `src/db/schema.ts`) upgrade existing installs in place, and backups made by older versions still restore.
 
 ---
 
@@ -102,7 +122,7 @@ Most of the app runs in Expo Go. These features need native code that Expo Go do
 
 | Feature | Expo Go | Development build |
 |---|---|---|
-| Onboarding, core loop, all tabs, PDF, notifications | Yes | Yes |
+| Onboarding, core loop, all tabs, PDFs, notifications, backups, v1.1 features | Yes | Yes |
 | Live tire date scanning (camera works, but no text recognition) | Falls back to typing | Yes |
 | Home Screen and Lock Screen widgets | No | Yes |
 | Real purchases (RevenueCat) | No | Yes, once configured |
@@ -116,7 +136,8 @@ A development build for an iPhone needs an Apple Developer Program membership. F
 | Command | What it does |
 |---|---|
 | `npm start` | Start the dev server |
-| `npm test` | Run the Jest test suite (150 tests) |
+| `npm test` | Run the Jest test suite (240 tests) |
+| `npm run lint` | ESLint (eslint-config-expo) |
 | `npm run typecheck` | TypeScript, strict |
 | `npx expo export --platform ios --platform android` | Bundle both platforms (a quick build check) |
 
@@ -154,17 +175,26 @@ src/
     trip-ready.tsx       Poster and streak
     paywall.tsx          Pro paywall
     add-rig.tsx          Add another rig (Pro)
+    backup.tsx           Back up and restore
+    warranty.tsx         Purchase, coverage and warranty issues
+    seals.tsx            Seal check record; seal-check.tsx is the guided walk
+    binder.tsx           Rig IDs, recalls, papers and appliance serials
+    resale.tsx           Resale packet options (Pro)
     privacy.tsx          Privacy policy
     dev/gallery.tsx      Hidden component gallery (dev builds only)
   engine/                Pure TypeScript schedule engine: no React, no database
   db/                    SQLite schema, migrations and the repository
-  state/                 zustand stores: the active rig (rig.ts) and Pro (pro.ts)
+  state/                 zustand stores: the active rig, Pro, warranty, tires, seals, binder, generator
   components/            UI: Scene, Roamy, RoadGauge, glass, sheets, cards, …
   notifications/         Pure planner, scheduler and tap handling
   widgets/               Widget snapshot and timeline, the three widgets, sync
   purchases/             RevenueCat wrapper and offer formatting
   history/               Spending math and the PDF builder
-  rig/                   Parts list and "needs attention" logic
+  rig/                   Parts, tires by position, seal checks, generator, their PDFs and repository
+  backup/                Backup file format (pure) and file I/O
+  warranty/              Coverage and issue logic, repository, dealer PDF
+  binder/                VIN check, renewals, repository
+  resale/                Resale packet builder (pure) and sharing
   onboarding/            Setup state, steps and saving the rig
   ocr/                   Tire scan frame reading
   motion/                Easings, entrance animation, loop gating
@@ -178,7 +208,7 @@ src/
 ## How it works
 
 ### Data flow
-1. **SQLite** stores rigs, parts, task instances, the log, the checklist, notification preferences and settings.
+1. **SQLite** stores rigs, parts, task instances, the log, the checklist, notification preferences and settings. In v1.1 it also stores warranties and issues, tires, seal checks, documents, appliances, storage periods and the generator.
 2. The **rig store** loads the active rig and hands it to the engine's `evaluateRig`, which returns every task's due date and status, the urgency queue, Rig Health and Trip Ready.
 3. After every evaluation (a log, undo, edit, rig switch or app open) the store:
    - re-plans notifications: cancels everything it scheduled, then schedules the next 14 days, so nothing is ever duplicated
@@ -190,9 +220,13 @@ A pure TypeScript module, fully unit-tested:
 - **Triggers:** `calendar` (every N months, or yearly on a date), `mileage` (every N miles or N months, whichever comes first), `event` (lug nuts at 10, 25 and 50 miles after a wheel is mounted) and `manufacture_date` (counted from a part's date, such as tires, propane tanks or alarm expiry).
 - **Key functions:** `generateTasksForRig`, `computeNextDue`, `taskStatus`, `rigHealth`, `tireAge`, `streak`, plus `previewCompletion`, which shows "72% to 78%" before you save, computed exactly as saving will.
 - **History is never deleted:** saying No to a part retires its jobs, and they come back with their history.
+- **Storage** (`storage.ts`): templates marked `pausesInStorage` have their due dates pushed out by the days the rig was stored since they were last done, so they can't come due while stored.
 
 ### Photos
-Photos picked for a job are copied into the app's documents folder (iOS can purge the picker's cache). They're stored as relative paths, because the absolute container path changes when iOS updates the app.
+Photos for jobs, warranty issues, seal checks, papers and appliances are copied into the app's documents folder (iOS can purge the picker's cache). They're stored as relative paths, because the absolute container path changes when iOS updates the app.
+
+### Backups
+A backup is one JSON file: every owner table plus each photo as base64. Restore validates the file first. It writes photos to a side folder and swaps them in only after the database transaction commits, so a failed restore leaves the phone as it was. Columns come from the live schema, never from the file, and this phone's notification permission and purchase status are kept.
 
 ---
 
@@ -239,7 +273,7 @@ From `RigKeep/PROMPT.md`:
 
 ## Privacy
 
-All data stays on the phone. There's no account, no server and no analytics. Reminders are local notifications. The camera reads the tire code on the phone. Apple and RevenueCat see only the purchase and an anonymous ID. The full policy is in the app (Rig → **Privacy**).
+All data stays on the phone. There's no account, no server and no analytics. Reminders are local notifications. The camera reads the tire code and takes log photos on the phone. Backups are files you save yourself, and RigKeep never uploads them. **Check recalls** opens NHTSA's site with your VIN, and only when you tap it. Apple and RevenueCat see only the purchase and an anonymous ID. The full policy is in the app (Rig → **Privacy**).
 
 ---
 
@@ -281,7 +315,7 @@ Only in development; release builds don't include them.
 npm test
 ```
 
-There are 150 tests in 15 suites, covering:
+There are 240 tests in 25 suites, covering:
 - the schedule engine: all four trigger types, part gating, the health formula, tire age, the streak replay and the completion preview
 - the tire date code parser and the scan's frame confirmation
 - the notification planner: quiet hours, one summary per day, snoozes, trip season, tire heads-ups, Free vs Pro mileage, the Day 5 trial reminder
@@ -289,23 +323,27 @@ There are 150 tests in 15 suites, covering:
 - spending math, the service history PDF (including HTML escaping) and paywall offer formatting
 - due labels and formatting, parts rows and "needs attention"
 - WCAG AA contrast
+- v1.1: the backup format and restore plan (including older backups and path-safety), warranty deadlines and the dealer PDF, tires by position, seal records and their PDF, VIN check digits and renewals, storage pauses, generator due logic, every new reminder, and the resale packet's privacy rules
 
 ---
 
 ## Status and what's left
 
-All ten build phases in `RigKeep/PROMPT.md` are complete and were checked on an iPhone in Expo Go.
+All ten build phases in `RigKeep/PROMPT.md` are complete, and v1.1 (phases 11–16) is on top. All of it was checked on an iPhone in Expo Go.
 
 **Still to do, blocked on an Apple Developer account:**
 - [ ] A development build to try the widgets and live tire scanning
 - [ ] RevenueCat keys and App Store products for real purchases
 - [ ] A TestFlight build
 - [ ] The Liquid Glass app icon, made in Icon Composer on a Mac. A standard Roamy icon is in place until then.
+- [ ] Automatic iCloud sync of backups (needs the iCloud entitlement). Until then, backups are saved by hand from the share sheet.
 
 **Possible follow-ups:**
 - Background notification actions, so **Mark done** and **Tomorrow** work without opening the app (needs `expo-task-manager`)
 - Android widgets (supported by expo-widgets; v1 is iOS-only)
 - Scene artwork inside the widgets, rendered to an image by the app
+- Clean up 8 older lint errors from the React Compiler rules (Reanimated shared values and setState in effects)
+- Departure and arrival checklists, tow vehicle, household sharing, make- and model-specific plans
 
 ---
 

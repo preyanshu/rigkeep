@@ -59,6 +59,18 @@ async function handle(response: Notifications.NotificationResponse) {
       return;
     case 'trial':
       router.navigate('/home');
+      return;
+    case 'backup':
+      router.navigate('/backup');
+      return;
+    case 'warranty':
+      router.navigate('/warranty');
+      return;
+    case 'binder':
+      router.navigate('/binder');
+      return;
+    case 'generator':
+      router.navigate('/rig');
   }
 }
 

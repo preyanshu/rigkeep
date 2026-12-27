@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addDays, diffDays, todayISO, type ISODate } from '@/engine/dates';
 import type { EvaluatedTask } from '@/engine/evaluate';
@@ -175,6 +176,19 @@ function LogForm({ task, onClose, onSaved }: { task: EvaluatedTask; onClose: () 
             </View>
           </View>
         </Rise>
+
+        {task.template.id === 'roof_inspection' && (
+          <Button
+            label={strings.seals.logLink}
+            variant="ghost"
+            icon="camera"
+            onPress={() => {
+              onClose();
+              // Wait for the sheet's modal to finish closing: iOS can't present over a closing modal.
+              setTimeout(() => router.push('/seal-check'), 450);
+            }}
+          />
+        )}
 
         <Rise index={4} style={styles.row}>
           <Button label={photo ? t.changePhoto : t.addPhoto} variant="outline" icon="camera" onPress={pickPhoto} style={styles.flex} />

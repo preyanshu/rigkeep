@@ -7,6 +7,7 @@ import {
   taskStatus,
 } from './schedule';
 import type { ISODate } from './dates';
+import type { StoragePeriod } from './storage';
 import type {
   Component,
   ComponentKind,
@@ -87,6 +88,8 @@ export type EvaluateInput = {
   templates: ReadonlyMap<string, TaskTemplate>;
   today: ISODate;
   readings?: readonly OdometerReading[];
+  /** When the rig was in storage (use-based jobs pause). */
+  storage?: readonly StoragePeriod[];
 };
 
 /** Due dates, statuses, Rig Health and Trip Ready for one rig. */
@@ -97,7 +100,7 @@ export function evaluateRig(input: EvaluateInput): RigEvaluation {
     if (instance.status !== 'active') continue;
     const template = input.templates.get(instance.templateId);
     if (!template) continue;
-    const due = computeNextDue(template, instance, { parts, today: input.today });
+    const due = computeNextDue(template, instance, { parts, today: input.today, storage: input.storage });
     const status = taskStatus(due, { today: input.today, miles: input.rig.miles, readings: input.readings });
     tasks.push({ instance, template, due, status });
   }

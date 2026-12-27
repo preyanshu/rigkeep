@@ -35,7 +35,7 @@ export function monthlySpend(logs: readonly LogEntry[], today: ISODate, months =
 }
 
 export const categoryOf = (log: LogEntry): HistoryCategory | null =>
-  (log.templateId && templatesById.get(log.templateId)?.category) || null;
+  (log.templateId === 'generator_oil' ? 'power' : log.templateId && templatesById.get(log.templateId)?.category) || null;
 
 /** Categories that actually appear in the log, in a stable order. */
 const ORDER: readonly HistoryCategory[] = ['tires', 'roof', 'brakes', 'water', 'propane', 'power', 'hitch', 'body'];

@@ -1,10 +1,14 @@
 import * as Notifications from 'expo-notifications';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { getBackupStatus } from '@/backup/backup';
 import { getNotificationPrefs, getSetting, setSetting } from '@/db/repo';
 import { addDays, diffDays, todayISO, type ISODate } from '@/engine/dates';
 import type { EvaluateInput } from '@/engine/evaluate';
 import { strings } from '@/strings';
 import { currentTrialEnd, isProNow } from '@/state/pro';
+import { loadWarranty } from '@/warranty/repo';
+import { listDocs } from '@/binder/repo';
+import { getGenerator } from '@/rig/repo';
 import { planNotifications } from './plan';
 
 const SNOOZE_KEY = 'notify.snooze';
@@ -26,6 +30,18 @@ export async function registerCategories(): Promise<void> {
     { identifier: 'open', buttonTitle: a.open, options: { opensAppToForeground: true } },
   ]);
   await Notifications.setNotificationCategoryAsync('trial', [
+    { identifier: 'open', buttonTitle: a.open, options: { opensAppToForeground: true } },
+  ]);
+  await Notifications.setNotificationCategoryAsync('generator', [
+    { identifier: 'open', buttonTitle: a.open, options: { opensAppToForeground: true } },
+  ]);
+  await Notifications.setNotificationCategoryAsync('binder', [
+    { identifier: 'open', buttonTitle: a.open, options: { opensAppToForeground: true } },
+  ]);
+  await Notifications.setNotificationCategoryAsync('warranty', [
+    { identifier: 'open', buttonTitle: a.open, options: { opensAppToForeground: true } },
+  ]);
+  await Notifications.setNotificationCategoryAsync('backup', [
     { identifier: 'open', buttonTitle: a.open, options: { opensAppToForeground: true } },
   ]);
 }
@@ -67,6 +83,10 @@ export function syncNotifications(db: SQLiteDatabase, input: EvaluateInput | nul
         nowMinutes: now.getHours() * 60 + now.getMinutes(),
         mileageReminders: isProNow(),
         trialEndsOn: currentTrialEnd(),
+        backupDueOn: (await getBackupStatus(db).catch(() => null))?.dueOn ?? null,
+        warranty: await loadWarranty(db, input.rig.id).catch(() => null),
+        docs: await listDocs(db, input.rig.id).catch(() => null),
+        generator: await getGenerator(db, input.rig.id).catch(() => null),
       });
       for (const p of plan) {
         const [y, m, d] = p.date.split('-').map(Number) as [number, number, number];
